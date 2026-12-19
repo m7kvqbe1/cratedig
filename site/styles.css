@@ -48,6 +48,10 @@ a {
   color: inherit;
 }
 
+q {
+  quotes: "‘" "’" "“" "”";
+}
+
 :focus-visible {
   outline: 2px solid var(--yellow);
   outline-offset: 2px;
@@ -529,7 +533,28 @@ svg text {
   min-height: 14em;
 }
 
+.pitch .btns + .note {
+  margin: 24px 0 0;
+}
+
 #get .btns {
+  margin-top: 8px;
+}
+
+#get h3 {
+  margin: 40px 0 8px;
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--yellow);
+}
+
+.steps {
+  margin: 0 0 16px;
+  padding-left: 4ch;
+  max-width: 70ch;
+}
+
+.steps li + li {
   margin-top: 8px;
 }
 

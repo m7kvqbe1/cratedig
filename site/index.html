@@ -177,11 +177,16 @@
                 straight onto a USB stick for your CDJs. Everything runs on your Mac.
               </p>
               <div class="btns">
-                <a class="btn" href="https://github.com/m7kvqbe1/crate/releases/latest"
+                <a
+                  class="btn"
+                  href="https://github.com/m7kvqbe1/crate/releases/latest/download/Crate_aarch64.dmg"
                   ><b>D</b>ownload for Mac</a
                 >
                 <a class="btn alt" href="#crates"><b>S</b>ee it sort</a>
               </div>
+              <p class="note">
+                For Apple silicon Macs on macOS 15 or later. <a href="#get">How to install</a>
+              </p>
             </div>
           </div>
         </fieldset>
@@ -285,12 +290,29 @@
             it.
           </p>
           <div class="btns">
-            <a class="btn" href="https://github.com/m7kvqbe1/crate/releases/latest"
+            <a class="btn" href="https://github.com/m7kvqbe1/crate/releases/latest/download/Crate_aarch64.dmg"
               ><b>D</b>ownload for Mac</a
             >
             <a class="btn alt" href="docs/">Read the d<b>o</b>cs</a>
             <a class="btn alt" href="https://github.com/m7kvqbe1/crate"><b>G</b>itHub</a>
           </div>
+          <h3>Opening it the first time</h3>
+          <ol class="steps">
+            <li>Open the DMG and drag Crate into Applications.</li>
+            <li>
+              Open Crate. It isn't notarised by Apple yet, so macOS says
+              <q>Apple could not verify “Crate” is free of malware</q>. Click <span class="hi">Done</span>.
+            </li>
+            <li>
+              Open System Settings › Privacy &amp; Security, scroll down to Security and click
+              <span class="hi">Open Anyway</span>, then confirm.
+            </li>
+            <li>Open Crate again. If macOS asks once more, click <span class="hi">Open Anyway</span>.</li>
+          </ol>
+          <p class="note">
+            The <a href="docs/start/install.html">install guide</a> has the full steps. Every version is on
+            the <a href="https://github.com/m7kvqbe1/crate/releases">releases page</a>.
+          </p>
         </fieldset>
       </main>
 
@@ -301,7 +323,7 @@
 
       <nav class="keys" aria-label="Function keys">
         <a href="#boot"><span>1</span>Help</a>
-        <a href="https://github.com/m7kvqbe1/crate/releases/latest"><span>2</span>Install</a>
+        <a href="#get"><span>2</span>Install</a>
         <a href="#crates"><span>3</span>Crates</a>
         <a href="#mixes"><span>4</span>Mixes</a>
         <a href="#crates" id="k5"><span>5</span>Sort</a>

@@ -13,17 +13,19 @@ Crate comes with its own ffmpeg and baken, so there's nothing else to install.
 
 ## Download and install
 
-1. Open the [latest release](https://github.com/m7kvqbe1/crate/releases/latest) and download the file labelled **Crate … for Apple silicon Macs (DMG)**.
+1. Download [Crate for Mac](https://github.com/m7kvqbe1/crate/releases/latest/download/Crate_aarch64.dmg). The link always gets the newest version.
 2. Open the DMG.
 3. Drag Crate into Applications.
 
+Every version is on the [releases page](https://github.com/m7kvqbe1/crate/releases), with what changed in it and the source of the ffmpeg Crate includes. Its DMG is the file labelled **Crate … for Apple silicon Macs (DMG)**.
+
 ## Open it the first time
 
-Crate isn't notarised by Apple, so macOS won't open it the first time.
+Crate isn't notarised by Apple yet, so macOS won't open it the first time.
 
-1. Open Crate from Applications. macOS refuses.
-2. Open System Settings › Privacy & Security and click **Open Anyway**.
-3. Open Crate again.
+1. Open Crate from Applications. macOS says `Apple could not verify “Crate” is free of malware that may harm your Mac or compromise your privacy.` Click **Done**.
+2. Open System Settings › Privacy & Security, scroll down to Security and click **Open Anyway**, then confirm. The button only appears after you've tried to open Crate.
+3. Open Crate again. If macOS asks once more, click **Open Anyway**.
 
 If macOS still refuses, or blocks part of Crate while it sets up, run this in Terminal and try again:
 
@@ -56,7 +58,7 @@ Once the engine is set up, Crate starts straight away. It doesn't download the e
 Crate doesn't update itself, and it doesn't tell you when a new version is out. [What's new](../help/whats-new.md) lists the releases.
 
 1. Quit Crate.
-2. Download the DMG from the [latest release](https://github.com/m7kvqbe1/crate/releases/latest).
+2. Download [Crate for Mac](https://github.com/m7kvqbe1/crate/releases/latest/download/Crate_aarch64.dmg) again.
 3. Open it and drag Crate into Applications, replacing the one that's there.
 4. Open Crate. macOS may ask you to click **Open Anyway** again.
 
