@@ -6,7 +6,6 @@ import { next } from "./next.js";
 import { usb } from "./usb.js";
 import { $ } from "./util.js";
 
-const RELEASE = "https://github.com/m7kvqbe1/crate/releases/latest";
 const DOCS = "docs/";
 const SECTIONS = ["boot", "crates", "mixes", "next", "usb", "get"];
 const TABBED = { get: "usb" };
@@ -55,7 +54,7 @@ function keys(resort) {
   const dos = $("dos");
   const actions = {
     F1: scroll("boot"),
-    F2: () => location.assign(RELEASE),
+    F2: scroll("get"),
     F3: scroll("crates"),
     F4: scroll("mixes"),
     F5: resort,

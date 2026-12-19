@@ -7,13 +7,13 @@ summary: Find the message Crate showed you, or the symptom, and what to do about
 
 ### macOS won't open Crate
 
-Crate isn't notarised by Apple, so macOS won't open it the first time. Click **Open Anyway** in System Settings › Privacy & Security, then open Crate again. If macOS still refuses, or blocks part of Crate while it sets up, run this in Terminal and try again:
+Crate isn't notarised by Apple yet, so macOS won't open it the first time. Click **Open Anyway** in System Settings › Privacy & Security, then open Crate again. If macOS still refuses, or blocks part of Crate while it sets up, run this in Terminal and try again:
 
 ```console
 $ xattr -dr com.apple.quarantine "/Applications/Crate.app"
 ```
 
-[Install](../start/install.md) has the steps in full.
+[Open it the first time](../start/install.md#open-it-the-first-time) has the steps in full.
 
 ### The window stays on Starting…
 
