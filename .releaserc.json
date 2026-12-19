@@ -11,6 +11,7 @@
         "assets": [
           {
             "path": "desktop/src-tauri/target/release/bundle/dmg/Crate_*.dmg",
+            "name": "Crate_aarch64.dmg",
             "label": "Crate ${nextRelease.version} for Apple silicon Macs (DMG)"
           },
           {

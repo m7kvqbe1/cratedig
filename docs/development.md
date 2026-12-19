@@ -28,7 +28,7 @@ npm --prefix ui run lint && npm --prefix ui test
 
 ## Releases
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). Every merge to `main` runs CI, then [semantic-release](https://semantic-release.gitbook.io/) works out the next version from the commits (`fix:` and `perf:` bump the patch, `feat:` the minor, `!` the major) and, when there is one, builds the DMG and publishes a GitHub release with it attached, along with the FFmpeg and LAME source the app's ffmpeg was built from.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/). Every merge to `main` runs CI, then [semantic-release](https://semantic-release.gitbook.io/) works out the next version from the commits (`fix:` and `perf:` bump the patch, `feat:` the minor, `!` the major) and, when there is one, builds the DMG and publishes a GitHub release with it attached, along with the FFmpeg and LAME source the app's ffmpeg was built from. The DMG is always attached as `Crate_aarch64.dmg`, without the version, so the website's download buttons can link to [releases/latest/download/Crate_aarch64.dmg](https://github.com/m7kvqbe1/crate/releases/latest/download/Crate_aarch64.dmg) and always get the newest one.
 
 ## Website and docs
 
