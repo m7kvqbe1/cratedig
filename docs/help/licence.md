@@ -79,9 +79,9 @@ The Python libraries aren't inside the app. It downloads them into `~/Library/Ap
 
 The app runs FFmpeg and LAME as separate programs and is built without any GPL or non-free part of FFmpeg. Every [release on GitHub](https://github.com/m7kvqbe1/crate/releases) carries the exact FFmpeg and LAME source the app was built from, beside the DMG. The notices file says how they're built and how to swap in your own build.
 
-### baken's licences
+### The licence texts
 
-The licences of the code built into baken are inside the app, in `Crate.app/Contents/Resources/engine/licences/baken`.
+The full licence texts are inside the app, in `Crate.app/Contents/Resources/engine/licences`: Crate's own licence and the notices file, and the licences of FFmpeg, LAME, uv and baken, with those of the code built into baken.
 
 ## See also
 

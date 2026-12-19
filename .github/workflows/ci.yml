@@ -137,6 +137,13 @@ jobs:
         run: cargo test --locked
       - name: Build the DMG
         run: sh desktop/scripts/bundle.sh 0.0.${{ github.run_number }}
+      - name: Check the licences are in the app
+        working-directory: desktop/src-tauri/target/release/bundle/macos/Crate.app/Contents/Resources/engine/licences
+        run: |
+          for file in baken/LICENSE baken/THIRD_PARTY_LICENSES.md crate/LICENSE crate/THIRD_PARTY_NOTICES.md \
+            ffmpeg/COPYING.LGPLv2.1 ffmpeg/LICENSE.md lame/COPYING lame/LICENSE uv/LICENSE-APACHE uv/LICENSE-MIT; do
+            test -s "$file" || { echo "$file is missing from the app" >&2; exit 1; }
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: crate-dmg

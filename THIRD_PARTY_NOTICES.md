@@ -2,6 +2,8 @@
 
 Crate is under the [GNU Affero General Public License v3.0 or later](LICENSE). It builds on the work below, each under its own licence.
 
+The Mac app carries the full licence texts in `Crate.app/Contents/Resources/engine/licences`: Crate's own licence and this file in `crate`, and the licences of FFmpeg, LAME, uv and baken in folders named after them.
+
 ## Models
 
 Crate downloads these the first time it needs them. They aren't part of Crate's code or its releases. Crate checks every download against the checksum it expects and throws away any file that doesn't match.
@@ -73,7 +75,7 @@ The Mac app downloads these into `~/Library/Application Support/Crate` on its fi
 
 ## Tools Crate runs but doesn't ship
 
-- [uv](https://github.com/astral-sh/uv) (MIT OR Apache-2.0), which the Mac app installs on its first launch, and the Python 3.12 it installs (PSF-2.0).
+- Python 3.12 (PSF-2.0), which uv downloads on the Mac app's first launch.
 - [ffmpeg](https://ffmpeg.org/legal.html) for the command line, which you install yourself (`brew install ffmpeg`). Crate runs it as a separate program.
 - [baken](https://github.com/M-Igashi/baken) for the command line, which you install yourself (`brew install M-Igashi/tap/baken`). Crate runs it as a separate program.
 
@@ -99,6 +101,10 @@ The Mac app includes `ffmpeg` and `ffprobe` from [FFmpeg](https://ffmpeg.org/) 8
   ```
 
 - Using your own: the binaries live in `Crate.app/Contents/Resources/engine/bin` and the library in `engine/lib`. Replace `ffmpeg`, `ffprobe` or `libmp3lame.0.dylib` there with your own build (or a modified one built with the script), then re-sign the app with `codesign --force --deep --sign - "/Applications/Crate.app"`. The engine uses whatever it finds there first.
+
+## uv in the Mac app
+
+The Mac app includes the `uv` binary it was built with, in `Crate.app/Contents/Resources/engine/bin`. The engine runs it as a separate program to download Python 3.12 and the Python libraries on the first launch. [uv](https://github.com/astral-sh/uv) is by Astral Software Inc. and is under the MIT licence or the Apache License 2.0, at your choice; both texts are in `Crate.app/Contents/Resources/engine/licences/uv`.
 
 ## baken in the Mac app
 
