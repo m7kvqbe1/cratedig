@@ -80,7 +80,7 @@
 </script>
 
 {#snippet overrule()}
-  {#if usb.dropping && volume}
+  {#if usb.dropping && volume?.usable}
     <p class="hint">Press F5 to write anyway and take them off {volume.name}.</p>
   {/if}
 {/snippet}

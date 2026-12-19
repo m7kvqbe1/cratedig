@@ -141,7 +141,7 @@ Any file in the stick's `Contents` folder that Crate didn't write, such as anoth
 MYSTICK holds 12 files Crate didn't put there, which writing would remove: use another stick, or move them off it
 ```
 
-Files elsewhere on the stick, outside `Contents` and `PIONEER`, are left alone.
+Files elsewhere on the stick, outside `Contents` and `PIONEER`, are left alone. Music in one of your music folders is never counted here: Crate won't write to a stick that holds one at all. See [A stick that holds your music](#a-stick-that-holds-your-music).
 
 ### Going ahead anyway
 
@@ -158,6 +158,16 @@ Its button is **Remove and write**. Your go-ahead covers that many removals. If 
 
 With `crate usb`, the same go-ahead is `--prune`.
 
+## A stick that holds your music
+
+You may have added a stick as a music folder, or its `Contents` folder, where a stick rekordbox wrote keeps its music. Crate won't write to a stick that holds any of your music folders, because a write could remove that music: it replaces and takes files off in `Contents`. The reason shows under the stick's name, and **Write to stick** and **Check first** are greyed out:
+
+```text
+MYSTICK holds your music folder /Volumes/MYSTICK/Contents, and Crate won't write to it because writing could remove that music: copy the music to your Mac or another drive and use that folder instead, or use another stick
+```
+
+Nothing overrides this. There's no <kbd>F5</kbd> to write anyway, and `crate usb --prune` refuses too. To play that music from a Crate stick, copy it to your Mac or another drive, add that folder and remove the one on the stick in [Music folders](../library/music-folders.md), then update your library. Or write to another stick.
+
 ## When Crate won't write
 
 The reason shows under the buttons, or under the stick's name in the **Sticks** pane. `crate usb` prints the same reasons after `Couldn't export:`, without the capital letter the app gives them.
@@ -168,6 +178,7 @@ The reason shows under the buttons, or under the stick's name in the **Sticks** 
 | `MYSTICK is HFS+, where players like the CDJ-3000 can't find Crate's library: format it as MS-DOS (FAT32), which every player reads` | [Format the stick](#format-the-stick) |
 | `MYSTICK is ExFAT, and only FAT16 or FAT32 sticks work in every Pioneer player` | [Format the stick](#format-the-stick) |
 | `MYSTICK is read-only` | Use a stick your Mac can write to |
+| `MYSTICK holds your music folder /Volumes/MYSTICK/Contents, and Crate won't write to it because writing could remove that music: …` | See [A stick that holds your music](#a-stick-that-holds-your-music) |
 | `MYSTICK needs 31.2 GB but has 28.4 GB free` | Choose **Smaller**, make room on the stick, or use a bigger one. Only **Check first** measures this |
 | `Converting a FLAC or ALAC file to AIFF needs up to 1.1 GB on your Mac, but it has 600.0 MB free` | Free some space on your Mac. See [AIFF or MP3](aiff-or-mp3.md) |
 | `Backing up the library on MYSTICK needs 4.2 MB on your Mac, but it has 1.0 MB free` | Free some space on your Mac |
@@ -183,13 +194,14 @@ The reason shows under the buttons, or under the stick's name in the **Sticks** 
 | `Baken couldn't plan the export: …` | Read the reason that follows, and **Output** for the rest |
 | `Baken couldn't write MYSTICK: …` | Read the reason that follows. The stick may hold a half-written track, so write it again before you play from it |
 
-Three more come only from `crate usb`:
+Four more come only from `crate usb`:
 
 | Message | What to do |
 | --- | --- |
 | `/Volumes/MYSTICK/Contents is not the root of a volume: export to /Volumes/MYSTICK instead` | Give the stick itself, not a folder on it |
 | `/Volumes/MYSTICK is not the root of a mounted volume` | Plug the stick in, and check its name |
 | `there are no playlists yet: run crate cluster first` | Build your crates first |
+| `/Users/you/Music/stage is inside your music folder /Users/you/Music, and Crate won't write to it because writing could remove that music: write somewhere outside your music folders` | Give `--stage` a folder outside your music folders |
 
 On the command line, baken and ffmpeg are things you install yourself, and the messages say how: `Crate needs baken to write USB sticks. Install it with Homebrew: brew install M-Igashi/tap/baken` and `Crate needs ffmpeg. Install it with Homebrew: brew install ffmpeg`. See [Getting the command](../commands/getting-the-command.md).
 

@@ -33,6 +33,7 @@ from crate.device.destination import (
     library,
     listed,
     locked,
+    music_refusals,
     quiet,
     size_text,
     summarise,
@@ -144,7 +145,8 @@ def located(config: Config, target: Path, options: Options) -> Destination:
 
 def destination(config: Config, target: Path, options: Options) -> Destination:
     place = located(config, target, options)
-    return replace(place, refusals=(*place.refusals, *([baken.message()] if baken.binary() is None else [])))
+    missing = [baken.message()] if baken.binary() is None else []
+    return replace(place, refusals=(*place.refusals, *music_refusals(config.roots, place.root, place.label), *missing))
 
 
 def record_path(place: Destination) -> Path:
@@ -648,12 +650,17 @@ def layout(place: Destination, options: Options, connection: sqlite3.Connection,
     return Plan(place, sources, found, plan, groups, owned)
 
 
+def untouched(found: Layout) -> Layout:
+    return replace(found, removed=(), foreign=(), refusals=(), dropping=0)
+
+
 def preview(config: Config, target: Path, options: Options, report: Report = quiet) -> Preview:
     place = destination(config, target, options)
     with closing(db.connect(config.database_path)) as connection:
         plan = layout(place, options, connection, library(config), report)
         if place.refusals:
-            return Preview(place, plan.layout)
+            holds_music = bool(music_refusals(config.roots, place.root, place.label))
+            return Preview(place, untouched(plan.layout) if holds_music else plan.layout)
         place.root.mkdir(parents=True, exist_ok=True)
         originals = {item.source: Sent(item.source, item.plan.source.size) for item in plan.sending.pending}
         xml = xml_writer(config, connection, place, plan.sources, "preview.xml")({**plan.sending.sent, **originals})

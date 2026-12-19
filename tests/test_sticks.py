@@ -61,6 +61,15 @@ def test_says_why_a_stick_cannot_be_written(tmp_path: Path, changes: dict[str, o
     assert (shown["usable"], shown["reason"]) == (False, reason)
 
 
+def test_says_it_wont_write_to_a_stick_that_holds_a_music_folder(tmp_path: Path) -> None:
+    (path,) = plugged(tmp_path, "TOMDJ")
+    config = replace(library(tmp_path, {}), roots=(tmp_path / "music", path / "Contents"))
+    (shown,) = sticks.Sticks(inspect=stick, mounts=lambda: [path]).status(config)["volumes"]
+    held = f"TOMDJ holds your music folder {path / 'Contents'}, and Crate won't write to it because writing could remove that music"
+    advice = "copy the music to your Mac or another drive and use that folder instead, or use another stick"
+    assert (shown["usable"], shown["reason"], shown["warnings"]) == (False, f"{held}: {advice}", [])
+
+
 def test_offers_a_stick_that_already_has_a_library_since_its_library_is_backed_up_first(tmp_path: Path) -> None:
     config = library(tmp_path, {})
     (path,) = plugged(tmp_path, "TOMDJ")

@@ -224,6 +224,7 @@ The **USB** tab shows why a stick can't be written, beside the stick or after **
 | `No sticks plugged in.` | Plug the stick in and press <kbd>R</kbd> to look again |
 | `MYSTICK is ExFAT, and only FAT16 or FAT32 sticks work in every Pioneer player` | Erase the stick in Disk Utility as MS-DOS (FAT) with the Master Boot Record scheme. That deletes everything on it |
 | `MYSTICK is read-only` | Use a stick your Mac can write to |
+| `MYSTICK holds your music folder /Volumes/MYSTICK/Contents, and Crate won't write to it because writing could remove that music: …` | Copy the music to your Mac or another drive and use that folder instead, or use another stick. Nothing writes anyway. See [A stick that holds your music](../decks/writing-a-stick.md#a-stick-that-holds-your-music) |
 | `Rekordbox is running: quit it first, because it rewrites any device library it can see` | Quit rekordbox, then check again |
 | `MYSTICK needs 31.2 GB but has 12.0 GB free` | Make room on the stick or use a bigger one. The sizes beside **Sound** show what each choice needs |
 | `Backing up the library on MYSTICK needs … on your Mac, but it has … free` | Free some space on your Mac |

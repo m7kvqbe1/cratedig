@@ -159,7 +159,7 @@ def described(config: Config, path: Path, found: volume.Volume, files: Sequence[
     except OSError:
         return None
     place = destination_of(config, path, found)
-    refused = volume.refusals(path, found)
+    refused = [*volume.refusals(path, found), *usb.music_refusals(config.roots, path, found.label)]
     return {
         "id": place.workspace.name,
         "path": str(path),

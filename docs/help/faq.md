@@ -45,7 +45,7 @@ Crate's own licence allows it. The Essentia models that Crate downloads to liste
 
 ### Does Crate change my music files?
 
-No. Crate reads your files' tags and audio and never writes to them. It doesn't retag, rename, move or delete anything in your music folders. A USB stick gets copies, and FLAC and ALAC are converted into new files on the way. See [AIFF or MP3](../decks/aiff-or-mp3.md).
+No. Crate reads your files' tags and audio and never writes to them. It doesn't retag, rename, move or delete anything in your music folders, and it won't write to a USB stick that holds one, because a write could remove that music. A USB stick gets copies, and FLAC and ALAC are converted into new files on the way. See [AIFF or MP3](../decks/aiff-or-mp3.md).
 
 ### Where does Crate keep its own files?
 

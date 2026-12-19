@@ -577,6 +577,84 @@ def test_asks_before_removing_files_crate_did_not_put_on_the_stick(
     )
 
 
+def contents(stick: Path) -> Path:
+    return stick / "Contents"
+
+
+def whole(stick: Path) -> Path:
+    return stick
+
+
+def other_case(stick: Path) -> Path:
+    return stick / "CONTENTS"
+
+
+def linked(stick: Path) -> Path:
+    link = stick.parent / "linked"
+    link.symlink_to(stick / "Contents", target_is_directory=True)
+    return link
+
+
+def music_on(stick: Path, sounds: dict[str, Path], home: Path, folder: Callable[[Path], Path]) -> tuple[Config, Path, dict[Path, str]]:
+    album = stick / "Contents" / "Artist" / "Album"
+    album.mkdir(parents=True)
+    found = Config(home=home, roots=(folder(stick),))
+    sources = [shutil.copyfile(sounds[recipe], album / name) for name, recipe in SOURCES.items()]
+    with closing(db.connect(found.database_path)) as connection:
+        for path in sources:
+            row = (str(path), str(found.roots[0]), path.stat().st_size, path.stat().st_mtime, "Artist", path.stem, "Album", "House", str(path))
+            connection.execute("INSERT INTO tracks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", row)
+        connection.commit()
+    found.playlists_path.write_text(
+        json.dumps({"vibes": [{"name": "Deep", "folder": "House", "tracks": [str(path) for path in sources]}], "mixes": [], "roles": []})
+    )
+    return found, found.roots[0], {path: digest(path) for path in sources}
+
+
+WONT = "and Crate won't write to it because writing could remove that music"
+HOLDS = f"{WONT}: copy the music to your Mac or another drive and use that folder instead, or use another stick"
+INSIDE = f"{WONT}: write somewhere outside your music folders"
+
+
+def attempted(config: Config, stick: Path, options: Options) -> tuple[tuple[str, ...], int] | usb.Summary:
+    try:
+        return usb.export(config, stick, options)
+    except ExportError as error:
+        return error.problems, error.dropping
+
+
+def kept(before: dict[Path, str]) -> dict[Path, str | None]:
+    return {path: digest(path) if path.exists() else None for path in before}
+
+
+@pytest.mark.parametrize("folder", [contents, whole, other_case, linked], ids=["contents", "the whole stick", "other case", "linked"])
+@pytest.mark.parametrize(
+    "options",
+    [Options(stage=True), Options(stage=True, prune_up_to=99), Options(stage=True, prune=True)],
+    ids=["asked", "allowed up to the count", "pruning"],
+)
+def test_never_writes_to_a_stick_that_holds_a_music_folder(
+    tmp_path: Path, sounds: dict[str, Path], fake: Path, folder: Callable[[Path], Path], options: Options
+) -> None:
+    stick = tmp_path / "stick"
+    config, root, before = music_on(stick, sounds, tmp_path / "home", folder)
+    refusal = f"{stick.resolve()} holds your music folder {root}, {HOLDS}"
+    found = usb.preview(config, stick, options)
+    outcome = attempted(config, stick, options)
+    assert kept(before) == before
+    assert outcome == ((refusal,), 0)
+    assert (found.refusals, found.layout.dropping, found.layout.foreign) == ((refusal,), 0, ())
+    assert usb.describe(found).splitlines()[-2:] == ["Would refuse:", f"  {refusal}"]
+    assert not fake.exists() and not (stick / "PIONEER").exists()
+
+
+def test_never_writes_to_a_folder_inside_a_music_folder(config: Config, fake: Path) -> None:
+    stick = config.roots[0] / "stick"
+    outcome = attempted(config, stick, Options(stage=True, prune=True))
+    assert outcome == ((f"{stick.resolve()} is inside your music folder {config.roots[0]}, {INSIDE}",), 0)
+    assert not (stick / "Contents").exists() and not fake.exists()
+
+
 def test_counts_what_a_failed_write_put_on_the_stick_as_crates(
     config: Config, tmp_path: Path, fake: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

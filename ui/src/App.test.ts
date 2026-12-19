@@ -3679,6 +3679,34 @@ group("usb sticks", () => {
     expect(screen.getByText(SHOWN)).toBeInTheDocument();
   });
 
+  const HOLDS =
+    "TOMDJ holds your music folder /Volumes/TOMDJ/Contents, and Crate won't write to it because writing could remove that music: copy the music to your Mac or another drive and use that folder instead, or use another stick";
+
+  it.each([
+    [
+      "a refused write",
+      usbJob({ state: "failed", target: "/Volumes/TOMDJ", format: "aiff", error: GUARD, dropping: 480 }),
+    ],
+    [
+      "a check",
+      usbJob({
+        state: "done",
+        check: true,
+        target: "/Volumes/TOMDJ",
+        format: "aiff",
+        plan: usbPlan({ dropping: 480, problems: [GUARD] }),
+      }),
+    ],
+  ])("never offers to write anyway to a stick that holds a music folder after %s", async (_job, job) => {
+    const holding = stickVolume({ usable: false, reason: HOLDS });
+    server.use(http.get("/api/usb", () => HttpResponse.json(usbStatus({ volumes: [holding], job }))));
+    const user = await openUsb();
+    expect(within(sticks()).getByRole("option", { name: /TOMDJ/ })).toHaveTextContent(HOLDS);
+    expect(screen.queryByText(/write anyway/)).not.toBeInTheDocument();
+    await user.keyboard("{F5}");
+    expect(screen.queryByRole("dialog", { name: "Write to TOMDJ" })).not.toBeInTheDocument();
+  });
+
   it("counts a single playlist as one playlist", async () => {
     const checked = usbJob({
       state: "done",

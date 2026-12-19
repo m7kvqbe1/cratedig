@@ -1,7 +1,8 @@
 import fcntl
 import hashlib
 import os
-from collections.abc import Callable, Iterator, Sequence
+import unicodedata
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -19,6 +20,10 @@ SWAPPED = "the {label} plugged in now isn't the stick you picked: look again and
 DEFAULT_WORKERS = min(4, os.cpu_count() or 1)
 UNITS = ("bytes", "KB", "MB", "GB", "TB")
 RUNNING = "rekordbox is running: quit it first, because it rewrites any device library it can see"
+WONT = "and Crate won't write to it because writing could remove that music"
+ELSEWHERE = "copy the music to your Mac or another drive and use that folder instead, or use another stick"
+HOLDS = f"{{label}} holds your music folder {{folder}}, {WONT}: {ELSEWHERE}"
+INSIDE = f"{{label}} is inside your music folder {{folder}}, {WONT}: write somewhere outside your music folders"
 
 
 class ExportError(Exception):
@@ -112,6 +117,25 @@ def staged_folder(config: Config, target: Path) -> Destination:
     mounted = found is not None and Path(found.mount_point) == target
     refusals = (f"{target} is the root of {found.label}: export to it with crate usb {target}",) if found and mounted else ()
     return Destination(target, config.home / "device" / folder_key(target), str(target), refusals=refusals, stick=False)
+
+
+def folded_parts(path: Path) -> tuple[str, ...]:
+    return tuple(unicodedata.normalize("NFC", part).casefold() for part in Path(os.path.realpath(path.expanduser())).parts)
+
+
+def within(path: Path, folder: Path) -> bool:
+    inner, outer = folded_parts(path), folded_parts(folder)
+    return inner[: len(outer)] == outer
+
+
+def music_refusal(folder: Path, target: Path, label: str) -> str:
+    if within(folder, target):
+        return HOLDS.format(label=label, folder=folder)
+    return INSIDE.format(label=label, folder=folder) if within(target, folder) else ""
+
+
+def music_refusals(roots: Iterable[Path], target: Path, label: str) -> list[str]:
+    return [text for text in (music_refusal(folder, target, label) for folder in roots) if text]
 
 
 def destination(config: Config, target: Path, stage: bool, chosen: str | None) -> Destination:

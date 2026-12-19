@@ -19,7 +19,7 @@ command: usb
 - `--stage` writes the same layout into an ordinary folder, for testing. The checks on a stick's format don't apply to it, and there is nothing to eject.
 
 > [!WARNING]
-> `--prune` lets a write take off as many tracks as the playlists no longer hold, and any file in the stick's `Contents` folder that Crate didn't put there. Cues you set on the deck for those tracks go with them. Read the `Remove:` list from a dry run first.
+> `--prune` lets a write take off as many tracks as the playlists no longer hold, and any file in the stick's `Contents` folder that Crate didn't put there. Cues you set on the deck for those tracks go with them. Read the `Remove:` list from a dry run first. It never reaches your music: Crate won't write to a stick that holds one of your music folders, with `--prune` or without.
 
 ## What it does
 
@@ -194,6 +194,8 @@ Couldn't export:
 | `MYSTICK is …, and only FAT16 or FAT32 sticks work in every Pioneer player` | Format the stick as MS-DOS (FAT32). The message names the format the stick has now |
 | `MYSTICK is HFS+, where players like the CDJ-3000 can't find Crate's library: format it as MS-DOS (FAT32), which every player reads` | Format the stick as MS-DOS (FAT32) |
 | `MYSTICK is read-only` | Use a stick your Mac can write to |
+| `MYSTICK holds your music folder /Volumes/MYSTICK/Contents, and Crate won't write to it because writing could remove that music: copy the music to your Mac or another drive and use that folder instead, or use another stick` | Copy the music off the stick and use that folder instead, or use another stick. `--prune` doesn't override it |
+| `/Users/you/Music/stage is inside your music folder /Users/you/Music, and Crate won't write to it because writing could remove that music: write somewhere outside your music folders` | Give `--stage` a folder outside your music folders |
 | `MYSTICK needs 31.2 GB but has 20.3 GB free` | Shown by a dry run. Make room, or use a bigger stick |
 | `there are no playlists yet: run crate cluster first` | Run [crate cluster](cluster.md) or [crate all](all.md) |
 | `another export to this stick is already running` | Wait for the other write, in Terminal or the app, to finish |
