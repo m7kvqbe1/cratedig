@@ -81,6 +81,10 @@ A folder marked **missing** under **Music folders** isn't there now: its drive i
 
 Crate keeps those tracks and everything it knows about them. Plug the drive in and update the library. [Music folders](../library/music-folders.md) explains what happens to tracks when a folder goes.
 
+### Folders Crate couldn't read, or that are empty now
+
+The Scan step ends with `312 more in folders Crate couldn't read, so check System Settings › Privacy & Security` when macOS stopped Crate from reading a music folder, or a folder inside it. It ends with `312 more in folders that are empty now` when a music folder that had tracks has none. Either way Crate keeps those tracks and everything it knows about them. [Music folders](../library/music-folders.md#when-a-folder-is-unreadable-or-empty) says how to give Crate access, and what an empty folder usually means.
+
 ### Can't find the folder …
 
 You see this under **Music folders** when you add or remove a folder while another folder in the list is missing. Crate checks every folder in the list each time the list changes.

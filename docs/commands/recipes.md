@@ -173,6 +173,8 @@ $ crate status
 | All zeros, when you expected tracks | You may be looking at another library. Check `CRATE_HOME` |
 | `Found 0 tracks` from `crate scan` | No music folders are chosen, or they hold no audio. Choose them in the app's Library tab |
 | `3,978 more in folders that aren't there` | A music folder can't be reached. Plug in the drive it is on and scan again |
+| `312 more in folders Crate couldn't read` | Give Crate, or Terminal, access in System Settings › Privacy & Security › Files and Folders, then scan again |
+| `312 more in folders that are empty now` | A drive may have come back under another name. See [Music folders](../library/music-folders.md#when-a-folder-is-unreadable-or-empty) |
 | `analysis errors` above zero | `crate analyse --retry-errors` |
 | `releases with styles` well below `releases` | Check your token is saved, then `crate discogs --retry-missing` |
 | `No Discogs token yet` | Save a token in the app. [Discogs](../library/discogs.md) explains how |

@@ -183,6 +183,12 @@ CRATES = {"tracks": 54, "crates": 6, "unsorted": 0, "mix playlists": 3, "role pl
         (cli.scan_line, {"tracks": 54, "removed": 0, "tags": 54}, "Found 54 tracks"),
         (cli.scan_line, {"tracks": 4565, "removed": 3, "folder": 4000, "tags": 565}, "Found 4,565 tracks, 3 removed"),
         (cli.scan_line, {"tracks": 587, "removed": 0, "missing": 3978, "folder": 3978}, "Found 587 tracks; 3,978 more in folders that aren't there"),
+        (
+            cli.scan_line,
+            {"tracks": 587, "removed": 0, "unread": 312, "tags": 899},
+            "Found 587 tracks; 312 more in folders Crate couldn't read, so check System Settings › Privacy & Security",
+        ),
+        (cli.scan_line, {"tracks": 587, "removed": 0, "empty": 1, "tags": 588}, "Found 587 tracks; 1 more in folders that are empty now"),
         (cli.scan_line, {"tracks": 12, "removed": 0, "linked": 1, "tags": 12}, "Found 12 tracks; 1 release linked to Discogs by their tags"),
         (cli.lookup_line, {"looked up": 48, "matched": 40}, "Looked up 48 releases: 40 found on Discogs"),
         (cli.lookup_line, {"looked up": 1, "matched": 0}, "Looked up 1 release: 0 found on Discogs"),

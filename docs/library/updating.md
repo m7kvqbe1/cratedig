@@ -44,7 +44,7 @@ While a step runs, its line says where it has got to, such as `scanning 120/587`
 
 | Step | Its result reads |
 | --- | --- |
-| Scan | `Found 4,565 tracks`, with `, 3 removed`, `; 3,978 more in folders that aren't there` or `; 1 release linked to Discogs by their tags` added when they apply |
+| Scan | `Found 4,565 tracks`, with `, 3 removed`, `; 3,978 more in folders that aren't there`, `; 1 release linked to Discogs by their tags` or another of the parts in [crate scan](../commands/scan.md#what-it-prints) added when they apply |
 | Discogs | `Looked up 48 releases: 40 found on Discogs`, or one of the lines on the [Discogs](discogs.md) page |
 | Analyse | `Analysed 54 tracks`, with `, 1 couldn't be read` added when some failed, or `No new tracks to analyse` |
 | Cluster | `Sorted 4,512 tracks into 38 crates, 12 mix playlists and 9 role playlists; 14 tracks left unsorted`, or `No tracks to sort yet`, or `No crates yet, as too few tracks sound alike; made 3 mix playlists and 1 role playlist` |

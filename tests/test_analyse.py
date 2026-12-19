@@ -1,6 +1,6 @@
 import errno
 import wave
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future
 from pathlib import Path
 
@@ -104,12 +104,26 @@ def test_stops_the_pool_rather_than_analysing_every_queued_track_when_interrupte
     assert pool.stopped
 
 
-def test_leaves_tracks_whose_files_are_not_there_for_later(tmp_path: Path) -> None:
+@pytest.fixture
+def private(tmp_path: Path) -> Iterator[Path]:
+    folder = tmp_path / "private"
+    folder.mkdir()
+    (folder / "locked.flac").write_bytes(b"")
+    folder.chmod(0)
+    yield folder / "locked.flac"
+    folder.chmod(0o755)
+
+
+def test_leaves_tracks_whose_files_are_not_there_or_cannot_be_read_for_later(tmp_path: Path, private: Path) -> None:
     connection = db.connect(tmp_path / "state.db")
     here = tmp_path / "here.flac"
     here.write_bytes(b"")
     connection.executemany(
         "INSERT INTO tracks (path, root, size, mtime, release_key) VALUES (?, ?, 0, 1, 'r')",
-        [(str(here), str(tmp_path)), (str(tmp_path / "unplugged" / "gone.flac"), str(tmp_path / "unplugged"))],
+        [
+            (str(here), str(tmp_path)),
+            (str(tmp_path / "unplugged" / "gone.flac"), str(tmp_path / "unplugged")),
+            (str(private), str(private.parent)),
+        ],
     )
     assert analyse.pending_jobs(connection, retry_errors=False) == [(str(here), 1.0)]

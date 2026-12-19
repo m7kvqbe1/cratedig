@@ -52,6 +52,18 @@ def test_analyses_every_playlisted_track_in_worker_processes(tmp_path: Path) -> 
     assert set(analysis.grids(config, paths)) == set(paths[:2])
 
 
+def test_counts_a_track_in_a_folder_it_cannot_read_as_missing(tmp_path: Path) -> None:
+    private = tmp_path / "private"
+    private.mkdir()
+    (private / "locked.flac").write_bytes(b"audio")
+    config, _ = library(tmp_path, ["a"], [str(private / "locked.flac")])
+    private.chmod(0)
+    try:
+        assert run(config) == grids.Tally(wanted=2, missing=1, analysed=1, steady=1)
+    finally:
+        private.chmod(0o755)
+
+
 def test_skips_what_is_already_analysed_and_carries_on_with_the_rest(tmp_path: Path) -> None:
     config, paths = library(tmp_path, ["a", "b", "c"])
     with closing(db.connect(config.database_path)) as connection:

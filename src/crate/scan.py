@@ -1,5 +1,8 @@
+import os
 import re
 import sqlite3
+import stat
+from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from itertools import groupby
@@ -274,12 +277,60 @@ def tags_release(path: Path, root: Path, tags: Tags) -> Release:
     )
 
 
-def audio_files(root: Path) -> Iterator[Path]:
-    return (
-        path
-        for path in sorted(root.rglob("*"))
-        if path.suffix.lower() in AUDIO_EXTENSIONS and path.is_file() and not path.name.startswith("._")
+@dataclass(frozen=True)
+class Listing:
+    files: tuple[Path, ...]
+    unread: frozenset[Path]
+
+
+def regular_file(path: Path) -> bool | None:
+    try:
+        return stat.S_ISREG(path.stat().st_mode)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return None
+
+
+def reachable(root: Path) -> bool | None:
+    try:
+        return stat.S_ISDIR(root.stat().st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        return None
+
+
+def audio_files(root: Path) -> Listing:
+    errors: list[OSError] = []
+    candidates = [
+        Path(folder, name)
+        for folder, _, names in os.walk(root, onerror=errors.append)
+        for name in names
+        if Path(name).suffix.lower() in AUDIO_EXTENSIONS and not name.startswith("._")
+    ]
+    kinds = {path: regular_file(path) for path in candidates}
+    unlisted = {Path(error.filename or root) for error in errors}
+    return Listing(
+        files=tuple(sorted(path for path, kind in kinds.items() if kind)),
+        unread=frozenset(unlisted.union(path for path, kind in kinds.items() if kind is None)),
     )
+
+
+@dataclass(frozen=True)
+class Gaps:
+    unplugged: frozenset[str]
+    unread: frozenset[Path]
+    empty: frozenset[str]
+
+
+def kept_because(path: str, root: str, gaps: Gaps) -> str | None:
+    reasons = {
+        "missing": root in gaps.unplugged,
+        "unread": not gaps.unread.isdisjoint((Path(path), *Path(path).parents)),
+        "empty": root in gaps.empty,
+    }
+    return next((reason for reason, applies in reasons.items() if applies), None)
 
 
 def settled_releases(connection: sqlite3.Connection) -> dict[str, str]:
@@ -358,8 +409,10 @@ def scan(config: Config) -> dict[str, int]:
     connection = db.connect(config.database_path)
     report = progress.reporter()
     report(0.0, "finding tracks")
-    mounted = [root for root in config.roots if root.exists()]
-    seen = [(path, root) for root in mounted for path in audio_files(root)]
+    states = {root: reachable(root) for root in config.roots}
+    mounted = [root for root, state in states.items() if state]
+    listings = {root: audio_files(root) for root in mounted}
+    seen = [(path, root) for root, listing in listings.items() for path in listing.files]
     settled = settled_releases(connection)
     scanned = list(read_all(seen, report))
     worked_out = {str(path): tags_release(path, root, tags) for path, root, tags in scanned if str(path) not in settled}
@@ -391,10 +444,17 @@ def scan(config: Config) -> dict[str, int]:
     )
     linked = link_by_tags(connection, [(release_keys[str(path)], tags.discogs_id) for path, _, tags in scanned])
     present = {str(path) for path, _ in seen}
-    unplugged = {str(root) for root in config.roots if root not in mounted}
+    gaps = Gaps(
+        unplugged=frozenset(str(root) for root, state in states.items() if state is False),
+        unread=frozenset(root for root, state in states.items() if state is None).union(
+            *(listing.unread for listing in listings.values())
+        ),
+        empty=frozenset(str(root) for root, listing in listings.items() if not listing.files),
+    )
     known = connection.execute("SELECT path, root FROM tracks").fetchall()
-    stale = [row["path"] for row in known if row["path"] not in present and row["root"] not in unplugged]
-    missing = sum(row["root"] in unplugged for row in known)
+    reasons = {row["path"]: kept_because(row["path"], row["root"], gaps) for row in known if row["path"] not in present}
+    stale = [path for path, reason in reasons.items() if reason is None]
+    kept = Counter(reasons.values())
     connection.executemany("DELETE FROM tracks WHERE path = ?", [(path,) for path in stale])
     connection.executemany("DELETE FROM analysis WHERE path = ?", [(path,) for path in stale])
     connection.execute(
@@ -406,4 +466,12 @@ def scan(config: Config) -> dict[str, int]:
             "SELECT r.source, count(*) FROM tracks t JOIN releases r ON r.key = t.release_key GROUP BY r.source"
         ).fetchall()
     )
-    return {"tracks": len(seen), "removed": len(stale), "missing": missing, "linked": linked, **sources}
+    return {
+        "tracks": len(seen),
+        "removed": len(stale),
+        "missing": kept["missing"],
+        "unread": kept["unread"],
+        "empty": kept["empty"],
+        "linked": linked,
+        **sources,
+    }

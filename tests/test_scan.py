@@ -1,5 +1,8 @@
+import shutil
 import sqlite3
 import subprocess
+from collections.abc import Callable, Iterator
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
@@ -73,17 +76,96 @@ def test_works_out_a_release_from_the_tags_again(library: Config) -> None:
     assert tracks(library)["Ben Buitendijk - Colourblind.mp3"]["release_key"] == "tags:ben buitendijk|colourblind"
 
 
-def test_removes_tracks_that_have_gone(library: Config) -> None:
+type Lock = Callable[[Path, int], None]
+
+
+@pytest.fixture
+def lock() -> Iterator[Lock]:
+    locked: list[Path] = []
+
+    def locking(folder: Path, mode: int) -> None:
+        folder.chmod(mode)
+        locked.append(folder)
+
+    yield locking
+    for folder in locked:
+        folder.chmod(0o755)
+
+
+def leave_alone(records: Path, lock: Lock) -> None:
+    return None
+
+
+def lock_records(records: Path, lock: Lock) -> None:
+    lock(records, 0)
+
+
+def lock_release(records: Path, lock: Lock) -> None:
+    lock(records / "Ruth Mallory - Quiet Rooms", 0)
+
+
+def half_lock_release(records: Path, lock: Lock) -> None:
+    lock(records / "Ruth Mallory - Quiet Rooms", 0o444)
+
+
+def empty_records(records: Path, lock: Lock) -> None:
+    shutil.rmtree(records)
+    records.mkdir()
+
+
+def analysed(config: Config) -> int:
+    return db.connect(config.database_path).execute("SELECT count(*) FROM analysis").fetchone()[0]
+
+
+@pytest.mark.parametrize("damage", [leave_alone, lock_release], ids=["readable folder", "beside a folder it can't read"])
+def test_removes_tracks_that_have_gone(library: Config, lock: Lock, damage: Callable[[Path, Lock], None]) -> None:
+    records = library.roots[1]
+    for name in ("Loose.mp3", "Gone.mp3"):
+        (records / name).write_bytes(b"")
     scan.scan(library)
-    (library.roots[0] / "Ben Buitendijk - Colourblind.mp3").unlink()
+    damage(records, lock)
+    (records / "Gone.mp3").unlink()
     assert scan.scan(library)["removed"] == 1
-    assert "Ben Buitendijk - Colourblind.mp3" not in tracks(library)
+    assert "Gone.mp3" not in tracks(library)
+
+
+@pytest.mark.parametrize(
+    ("damage", "reason", "kept"),
+    [(lock_records, "unread", 2), (lock_release, "unread", 1), (half_lock_release, "unread", 1), (empty_records, "empty", 2)],
+    ids=["folder it can't read", "subfolder it can't read", "subfolder it can list but not open", "folder now empty"],
+)
+def test_keeps_the_tracks_of_a_music_folder_it_cannot_read(
+    library: Config, lock: Lock, damage: Callable[[Path, Lock], None], reason: str, kept: int
+) -> None:
+    records = library.roots[1]
+    (records / "Loose.mp3").write_bytes(b"")
+    scan.scan(library)
+    with closing(db.connect(library.database_path)) as connection:
+        connection.execute("INSERT INTO analysis (path, mtime) SELECT path, mtime FROM tracks")
+        connection.commit()
+    damage(records, lock)
+    found = scan.scan(library)
+    assert sorted(tracks(library)) == ["01 Opener.flac", "Ben Buitendijk - Colourblind.mp3", "Loose.mp3"]
+    assert analysed(library) == 3
+    assert (found["removed"], found[reason]) == (0, kept)
+
+
+def test_keeps_the_tracks_of_a_music_folder_inside_a_folder_it_cannot_read(library: Config, lock: Lock, tmp_path: Path) -> None:
+    music = tmp_path / "Private" / "Music"
+    music.mkdir(parents=True)
+    (music / "Hidden.mp3").write_bytes(b"")
+    config = replace(library, roots=(*library.roots, music))
+    scan.scan(config)
+    lock(tmp_path / "Private", 0)
+    found = scan.scan(config)
+    assert "Hidden.mp3" in tracks(config)
+    assert (found["removed"], found["unread"]) == (0, 1)
 
 
 def test_keeps_the_tracks_of_a_music_folder_that_is_not_plugged_in(library: Config, tmp_path: Path) -> None:
     scan.scan(library)
     (tmp_path / "Records").rename(tmp_path / "Unplugged")
-    assert scan.scan(library) == {"tracks": 1, "removed": 0, "missing": 1, "linked": 0, "tags": 2}
+    assert scan.scan(library) == {"tracks": 1, "removed": 0, "missing": 1, "unread": 0, "empty": 0, "linked": 0, "tags": 2}
     assert sorted(tracks(library)) == ["01 Opener.flac", "Ben Buitendijk - Colourblind.mp3"]
 
 
@@ -100,7 +182,7 @@ def test_keeps_the_tracks_of_a_music_folder_that_comes_back_during_the_scan(
         return reading(path)
 
     monkeypatch.setattr(scan, "read_tags", plugged_in_while_reading)
-    assert scan.scan(library) == {"tracks": 1, "removed": 0, "missing": 1, "linked": 0, "tags": 2}
+    assert scan.scan(library) == {"tracks": 1, "removed": 0, "missing": 1, "unread": 0, "empty": 0, "linked": 0, "tags": 2}
     assert sorted(tracks(library)) == ["01 Opener.flac", "Ben Buitendijk - Colourblind.mp3"]
 
 

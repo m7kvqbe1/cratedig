@@ -136,7 +136,7 @@ def pace(done: int, total: int, elapsed: float) -> str:
 
 
 def settled(path: str, outcome: Outcome) -> Outcome:
-    return outcome if isinstance(outcome, Analysis) or Path(path).exists() else Retry.MISSING
+    return outcome if isinstance(outcome, Analysis) or os.path.exists(path) else Retry.MISSING
 
 
 def recorder(
@@ -169,7 +169,7 @@ def analysed(
 ) -> Tally:
     halt = stop or threading.Event()
     paths = wanted(config)
-    there = [path for path in paths if Path(path).exists()]
+    there = [path for path in paths if os.path.exists(path)]
     with closing(db.connect(config.database_path)) as connection:
         todo = pending(connection, there)
         start = Tally(len(paths), ready=len(there) - len(todo), missing=len(paths) - len(there), left=len(todo))
